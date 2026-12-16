@@ -61,9 +61,9 @@ policy of **5 XLM/day, 2 XLM/tx, allowlist = [vendor]**, then attempts:
 - Vendor account: [`GAD2EWSXMHMHDYKTBMFEGLU5Q5XASS6ZRP62DPBYUIKIL42H6HBWWNXU`](https://stellar.expert/explorer/testnet/account/GAD2EWSXMHMHDYKTBMFEGLU5Q5XASS6ZRP62DPBYUIKIL42H6HBWWNXU)
 - Friendbot funding tx: [`f67b4540ac93d46d3b66c6be24e86b311abaca36584eb7ede4ff158a1245c790`](https://stellar.expert/explorer/testnet/tx/f67b4540ac93d46d3b66c6be24e86b311abaca36584eb7ede4ff158a1245c790)
 
-Honest status: testnet only, one developer-run demo, no users yet. The
-guarded-payment transaction hash from the demo run will be added here once
-the submission run completes; the demo prints it and links the explorer.
+- Guarded payment tx (1 XLM, policy-approved): [`d3b8d00bced8991a268cf74d2b55b8ff6b185092d43181f23d8fc4f63120fa60`](https://stellar.expert/explorer/testnet/tx/d3b8d00bced8991a268cf74d2b55b8ff6b185092d43181f23d8fc4f63120fa60) (ledger 6282323)
+
+Honest status: testnet only, one developer-run demo, no users yet.
 
 ## Layout
 
