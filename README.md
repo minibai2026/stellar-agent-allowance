@@ -10,6 +10,8 @@ rejected — lands in a SHA-256 hash-chained audit log the owner can verify.
 
 Built for **Stellar Hacks: Full Orbit** (DoraHacks, Dec 2026).
 
+**Demo video (70s):** [demo/stellar-agent-allowance-demo.mp4](https://raw.githubusercontent.com/minibai2026/stellar-agent-allowance/main/demo/stellar-agent-allowance-demo.mp4) — policy setup, the compliant 1 XLM testnet payment, over-cap / non-allowlisted rejections, and the hash-chained audit log.
+
 ## Who it's for
 
 Anyone letting an autonomous agent pay for things on Stellar — API calls,
