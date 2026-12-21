@@ -2,16 +2,17 @@
   "name": "stellar-agent-allowance",
   "version": "1.0.0",
   "description": "Spending caps + recipient allowlist guardrails for AI agents paying on Stellar",
-  "main": "index.js",
+  "main": "src/policy.js",
   "directories": {
     "test": "test"
   },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node --test",
+    "demo": "node demo.js"
   },
   "keywords": [],
   "author": "",
-  "license": "ISC",
+  "license": "MIT",
   "type": "module",
   "dependencies": {
     "@stellar/stellar-sdk": "^17.5.0"
