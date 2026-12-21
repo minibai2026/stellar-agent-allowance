@@ -25,6 +25,7 @@ function hashEntry(prevHash, entry) {
     prevHash, entry.seq, entry.type, entry.agentId,
     entry.recipient ?? "", entry.amountStroops ?? "",
     entry.result, entry.reason ?? "", entry.txHash ?? "", entry.at,
+    entry.detail ?? "",
   ].join("|");
   return createHash("sha256").update(payload).digest("hex");
 }
@@ -37,11 +38,11 @@ export class AllowancePolicy {
     this.now = now;
   }
 
-  #append(type, agentId, { recipient = null, amountStroops = null, result, reason = null, txHash = null }) {
+  #append(type, agentId, { recipient = null, amountStroops = null, result, reason = null, txHash = null, detail = null }) {
     const prevHash = this.#log.length ? this.#log[this.#log.length - 1].hash : "GENESIS";
     const entry = {
       seq: this.#log.length + 1, type, agentId, recipient, amountStroops,
-      result, reason, txHash, at: this.now(), prevHash,
+      result, reason, txHash, detail, at: this.now(), prevHash,
     };
     entry.hash = hashEntry(prevHash, entry);
     this.#log.push(entry);
@@ -96,6 +97,47 @@ export class AllowancePolicy {
     this.#rollPeriod(agent);
     agent.spentInPeriod += amountStroops;
     return this.#append("pay", agentId, { recipient, amountStroops, result: "ok", txHash });
+  }
+
+  // Owner-only policy change: adjust caps / allowlist without revoking.
+  // The agent itself can never raise its own allowance — a non-owner
+  // attempt is written to the audit log as a rejection, then throws.
+  // Spent-in-period is preserved, so lowering a cap below what is already
+  // spent blocks further payments until the period rolls.
+  updatePolicy(agentId, byOwner, { capPerPeriodStroops, perTxCapStroops, allowlist } = {}) {
+    const agent = this.#agents.get(agentId);
+    if (!agent) throw new Error(`unknown agent: ${agentId}`);
+    if (agent.owner !== byOwner) {
+      this.#append("policy_update", agentId, { result: "rejected", reason: "not_owner" });
+      throw new Error("only the owner can update the policy");
+    }
+    if (capPerPeriodStroops !== undefined &&
+        (!Number.isInteger(capPerPeriodStroops) || capPerPeriodStroops <= 0)) {
+      throw new Error("capPerPeriodStroops must be a positive integer");
+    }
+    if (perTxCapStroops !== undefined && perTxCapStroops !== null &&
+        (!Number.isInteger(perTxCapStroops) || perTxCapStroops <= 0)) {
+      throw new Error("perTxCapStroops must be a positive integer or null");
+    }
+    if (allowlist !== undefined && !Array.isArray(allowlist)) {
+      throw new Error("allowlist must be an array");
+    }
+    const changes = [];
+    if (capPerPeriodStroops !== undefined) {
+      changes.push(`capPerPeriodStroops:${agent.capPerPeriodStroops}->${capPerPeriodStroops}`);
+      agent.capPerPeriodStroops = capPerPeriodStroops;
+    }
+    if (perTxCapStroops !== undefined) {
+      changes.push(`perTxCapStroops:${agent.perTxCapStroops}->${perTxCapStroops}`);
+      agent.perTxCapStroops = perTxCapStroops;
+    }
+    if (allowlist !== undefined) {
+      changes.push(`allowlist:[${[...agent.allowlist].join(",")}]->[${allowlist.join(",")}]`);
+      agent.allowlist = new Set(allowlist);
+    }
+    return this.#append("policy_update", agentId, {
+      result: "ok", detail: changes.join(";") || "no-op",
+    });
   }
 
   revoke(agentId, byOwner) {
