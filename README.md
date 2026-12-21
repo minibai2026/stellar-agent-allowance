@@ -31,9 +31,14 @@ what went through.
    signed with the agent keypair, and submitted to Horizon. The resulting
    tx hash is written into the audit entry.
 4. **Audit** — the hash-chained log records registrations, payments,
-   rejections (with reason), and revocations. `verifyAuditLog()` recomputes
+   rejections (with reason), policy updates, and revocations. `verifyAuditLog()` recomputes
    the chain; any tampering breaks it.
-5. **Revoke** — only the owner can revoke, effective immediately, and the
+5. **Update** — only the owner can change caps or the allowlist
+   (`updatePolicy`); the agent cannot raise its own allowance, and a
+   non-owner attempt is itself written to the audit log as a rejection.
+   Spent-in-period is preserved, so lowering a cap below what is already
+   spent blocks further payments until the period rolls.
+6. **Revoke** — only the owner can revoke, effective immediately, and the
    revocation itself is a logged event.
 
 ## How to run
@@ -44,7 +49,7 @@ real money, no API keys.
 ```bash
 npm install
 node demo.js    # one-command demo (see below)
-node --test     # 8 unit tests for the policy layer
+npm test        # 12 unit tests for the policy layer
 ```
 
 The demo generates agent/vendor keypairs on first run (stored in
